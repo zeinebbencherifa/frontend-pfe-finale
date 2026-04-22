@@ -5,7 +5,7 @@ import '../models/matiere.dart';
 import '../models/etudiant_stats.dart';
 
 class AdminService {
-  // ── Étudiants ──────────────────────────────────────────────
+
   static Future<List<EtudiantStats>> getEtudiants() async {
     final response = await ApiClient.get('/api/admin/stats/etudiants');
     if (response.statusCode == 200) {
@@ -26,7 +26,7 @@ class AdminService {
     throw Exception('Erreur (${response.statusCode})');
   }
 
-  // ── Filières ───────────────────────────────────────────────
+
   static Future<List<Filiere>> getFilieres() async {
     final response = await ApiClient.get('/api/admin/filieres');
     if (response.statusCode == 200) {
@@ -68,7 +68,7 @@ class AdminService {
     }
   }
 
-  // ── Matières ───────────────────────────────────────────────
+
   static Future<List<Matiere>> getMatieres(int filiereId) async {
     final response =
         await ApiClient.get('/api/admin/filieres/$filiereId/matieres');

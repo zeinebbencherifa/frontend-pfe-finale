@@ -32,13 +32,18 @@ class _FlashcardHistoryScreenState extends State<FlashcardHistoryScreen> {
   Future<void> _load() async {
     setState(() { _isLoading = true; _error = null; });
     try {
-      final result = await FlashcardService.getMesFlashcards(widget.matiereId);
-      if (mounted) setState(() { _flashcards = result; _isLoading = false; });
+      final result =
+      await FlashcardService.getMesFlashcards(widget.matiereId);
+      if (mounted) {
+        setState(() { _flashcards = result; _isLoading = false; });
+      }
     } catch (e) {
-      if (mounted) setState(() {
-        _error     = e.toString().replaceAll('Exception: ', '');
-        _isLoading = false;
-      });
+      if (mounted) {
+        setState(() {
+          _error     = e.toString().replaceAll('Exception: ', '');
+          _isLoading = false;
+        });
+      }
     }
   }
 
@@ -47,9 +52,8 @@ class _FlashcardHistoryScreenState extends State<FlashcardHistoryScreen> {
       context,
       MaterialPageRoute(
         builder: (_) => FlashcardDocumentSelectScreen(
-          matiereId:   widget.matiereId,
-          matiereNom:  widget.matiereNom,
-          hasExisting: _flashcards != null,
+          matiereId:  widget.matiereId,
+          matiereNom: widget.matiereNom,
         ),
       ),
     ).then((_) => _load());
@@ -80,9 +84,11 @@ class _FlashcardHistoryScreenState extends State<FlashcardHistoryScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text('Mes flashcards',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold)),
+                style: TextStyle(
+                    fontSize: 15, fontWeight: FontWeight.bold)),
             Text(widget.matiereNom,
-                style: const TextStyle(fontSize: 11, color: Colors.white70),
+                style: const TextStyle(
+                    fontSize: 11, color: Colors.white70),
                 overflow: TextOverflow.ellipsis),
           ],
         ),
@@ -98,19 +104,22 @@ class _FlashcardHistoryScreenState extends State<FlashcardHistoryScreen> {
         backgroundColor: const Color(0xFF1D9E75),
         foregroundColor: Colors.white,
         icon: const Icon(Icons.add_rounded),
-        label: const Text('Nouveau', style: TextStyle(fontWeight: FontWeight.w600)),
+        label: const Text('Nouveau',
+            style: TextStyle(fontWeight: FontWeight.w600)),
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator(color: Color(0xFF1D9E75)))
+          ? const Center(
+          child: CircularProgressIndicator(
+              color: Color(0xFF1D9E75)))
           : _error != null
-              ? _buildError()
-              : _flashcards == null || _flashcards!.flashcards.isEmpty
-                  ? _buildVide()
-                  : RefreshIndicator(
-                      color: const Color(0xFF1D9E75),
-                      onRefresh: _load,
-                      child: _buildContenu(),
-                    ),
+          ? _buildError()
+          : _flashcards == null || _flashcards!.flashcards.isEmpty
+          ? _buildVide()
+          : RefreshIndicator(
+        color: const Color(0xFF1D9E75),
+        onRefresh: _load,
+        child: _buildContenu(),
+      ),
     );
   }
 
@@ -143,14 +152,14 @@ class _FlashcardHistoryScreenState extends State<FlashcardHistoryScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // En-tête
+                // ── Date + badge ────────────────────────────
                 Row(
                   children: [
                     const Icon(Icons.calendar_today_rounded,
                         size: 14, color: Colors.grey),
                     const SizedBox(width: 6),
                     Text(
-                      _formatDate(_flashcards!),
+                      _formatDate(),
                       style: TextStyle(
                           fontSize: 12,
                           color: Colors.grey[500],
@@ -176,18 +185,17 @@ class _FlashcardHistoryScreenState extends State<FlashcardHistoryScreen> {
                 ),
                 const SizedBox(height: 14),
 
-                // Compteur + barre
+                // ── Cercle + info ───────────────────────────
                 Row(
                   children: [
-                    // Cercle total
                     Container(
-                      width: 58,
-                      height: 58,
+                      width: 58, height: 58,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         color: const Color(0xFFE1F5EE),
                         border: Border.all(
-                            color: const Color(0xFF1D9E75), width: 2.5),
+                            color: const Color(0xFF1D9E75),
+                            width: 2.5),
                       ),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
@@ -227,11 +235,11 @@ class _FlashcardHistoryScreenState extends State<FlashcardHistoryScreen> {
                           const SizedBox(height: 8),
                           ClipRRect(
                             borderRadius: BorderRadius.circular(6),
-                            child: LinearProgressIndicator(
+                            child: const LinearProgressIndicator(
                               value: 1.0,
                               minHeight: 8,
-                              backgroundColor: Colors.grey[200],
-                              valueColor: const AlwaysStoppedAnimation<Color>(
+                              backgroundColor: Color(0xFFE1F5EE),
+                              valueColor: AlwaysStoppedAnimation<Color>(
                                   Color(0xFF1D9E75)),
                             ),
                           ),
@@ -239,7 +247,8 @@ class _FlashcardHistoryScreenState extends State<FlashcardHistoryScreen> {
                           Text(
                             '$total flashcard${total > 1 ? 's' : ''} à réviser',
                             style: TextStyle(
-                                fontSize: 11, color: Colors.grey[500]),
+                                fontSize: 11,
+                                color: Colors.grey[500]),
                           ),
                         ],
                       ),
@@ -248,22 +257,26 @@ class _FlashcardHistoryScreenState extends State<FlashcardHistoryScreen> {
                 ),
                 const SizedBox(height: 14),
 
-                // Bouton réviser
+                // ── Bouton réviser ──────────────────────────
                 SizedBox(
                   width: double.infinity,
-                  child: OutlinedButton.icon(
+                  child: ElevatedButton.icon(
                     onPressed: _reviserFlashcards,
-                    icon: const Icon(Icons.play_arrow_rounded, size: 18),
+                    icon: const Icon(Icons.play_arrow_rounded,
+                        color: Colors.white, size: 18),
                     label: const Text(
                       'Réviser ces flashcards',
-                      style: TextStyle(fontWeight: FontWeight.w600),
+                      style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600),
                     ),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: const Color(0xFF1D9E75),
-                      side: const BorderSide(color: Color(0xFF1D9E75)),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF1D9E75),
                       shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(10)),
-                      padding: const EdgeInsets.symmetric(vertical: 10),
+                      padding:
+                      const EdgeInsets.symmetric(vertical: 12),
+                      elevation: 0,
                     ),
                   ),
                 ),
@@ -299,8 +312,7 @@ class _FlashcardHistoryScreenState extends State<FlashcardHistoryScreen> {
     );
   }
 
-  String _formatDate(FlashcardResponse r) {
-    // On affiche la date du jour si pas de champ date dans le DTO
+  String _formatDate() {
     final now = DateTime.now();
     return '${now.day.toString().padLeft(2, '0')}/'
         '${now.month.toString().padLeft(2, '0')}/'
@@ -342,7 +354,8 @@ class _FlashcardHistoryScreenState extends State<FlashcardHistoryScreen> {
               const SizedBox(height: 28),
               ElevatedButton.icon(
                 onPressed: _genererNouveau,
-                icon: const Icon(Icons.add_rounded, color: Colors.white),
+                icon: const Icon(Icons.add_rounded,
+                    color: Colors.white),
                 label: const Text('Générer des flashcards',
                     style: TextStyle(color: Colors.white)),
                 style: ElevatedButton.styleFrom(
@@ -370,15 +383,18 @@ class _FlashcardHistoryScreenState extends State<FlashcardHistoryScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.error_outline, color: Colors.red, size: 52),
+            const Icon(Icons.error_outline,
+                color: Colors.red, size: 52),
             const SizedBox(height: 14),
             Text(_error!,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.red, fontSize: 14)),
+                style: const TextStyle(
+                    color: Colors.red, fontSize: 14)),
             const SizedBox(height: 20),
             ElevatedButton.icon(
               onPressed: _load,
-              icon: const Icon(Icons.refresh_rounded, color: Colors.white),
+              icon: const Icon(Icons.refresh_rounded,
+                  color: Colors.white),
               label: const Text('Réessayer',
                   style: TextStyle(color: Colors.white)),
               style: ElevatedButton.styleFrom(
@@ -391,7 +407,7 @@ class _FlashcardHistoryScreenState extends State<FlashcardHistoryScreen> {
   }
 }
 
-// ── Item flashcard ────────────────────────────────────────────────────────────
+// ── Item flashcard (accordéon) ────────────────────────────────────────────────
 
 class _FlashcardItem extends StatefulWidget {
   final int    index;
@@ -430,7 +446,7 @@ class _FlashcardItemState extends State<_FlashcardItem> {
       ),
       child: Column(
         children: [
-          // ── En-tête ────────────────────────────────────────────────────
+          // ── En-tête ───────────────────────────────────────────────────
           InkWell(
             borderRadius: BorderRadius.circular(14),
             onTap: () => setState(() => _expanded = !_expanded),
@@ -439,12 +455,10 @@ class _FlashcardItemState extends State<_FlashcardItem> {
                   horizontal: 14, vertical: 12),
               child: Row(
                 children: [
-                  // Numéro
                   Container(
-                    width: 32,
-                    height: 32,
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFE1F5EE),
+                    width: 32, height: 32,
+                    decoration: const BoxDecoration(
+                      color: Color(0xFFE1F5EE),
                       shape: BoxShape.circle,
                     ),
                     child: Center(
@@ -458,8 +472,6 @@ class _FlashcardItemState extends State<_FlashcardItem> {
                     ),
                   ),
                   const SizedBox(width: 12),
-
-                  // Question
                   Expanded(
                     child: Text(
                       widget.question,
@@ -474,8 +486,6 @@ class _FlashcardItemState extends State<_FlashcardItem> {
                     ),
                   ),
                   const SizedBox(width: 8),
-
-                  // Chevron
                   AnimatedRotation(
                     turns: _expanded ? 0.5 : 0,
                     duration: const Duration(milliseconds: 200),

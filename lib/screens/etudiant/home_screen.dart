@@ -11,6 +11,7 @@ import 'mes_cours_screen.dart';
 import 'quiz_document_select_screen.dart';
 import 'resume_document_select_screen.dart';
 import 'upload_screen.dart';
+import 'planner_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -25,9 +26,10 @@ class _HomeScreenState extends State<HomeScreen> {
   late final _pages = [
     const _DashboardTab(),
     MesCoursScreen(
-      onGoToUpload: () => setState(() => _selectedIndex = 3),
+      onGoToUpload: () => setState(() => _selectedIndex = 4),
     ),
     const ChatScreen(),
+    const PlannerScreen(),         // ← planning IA
     const UploadScreenEtudiant(),
     const ProfileScreen(),
   ];
@@ -63,7 +65,10 @@ class _HomeScreenState extends State<HomeScreen> {
             BottomNavigationBarItem(
                 icon: Icon(Icons.folder_rounded), label: 'Mes cours'),
             BottomNavigationBarItem(
-                icon: Icon(Icons.chat_bubble_outline_rounded), label: 'Chat'),
+                icon: Icon(Icons.chat_bubble_outline_rounded),
+                label: 'Chat'),
+            BottomNavigationBarItem(
+                icon: Icon(Icons.calendar_month_rounded), label: 'Planning'),
             BottomNavigationBarItem(
                 icon: Icon(Icons.upload_file_rounded), label: 'Upload'),
             BottomNavigationBarItem(
@@ -106,7 +111,6 @@ class _DashboardTabState extends State<_DashboardTab> {
     if (mounted) context.go('/login');
   }
 
-  // ── Ouvre le bottom-sheet générique de sélection de matière ──
   Future<void> _openMatiereSheet(
       BuildContext context, {
         required IconData icon,
@@ -147,11 +151,12 @@ class _DashboardTabState extends State<_DashboardTab> {
       backgroundColor: const Color(0xFFF5F6FA),
       body: SafeArea(
         child: SingleChildScrollView(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+          padding: const EdgeInsets.symmetric(
+              horizontal: 20, vertical: 24),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // ── Header ──────────────────────────────────
+             
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -168,15 +173,15 @@ class _DashboardTabState extends State<_DashboardTab> {
                       ),
                       Text(
                         'Prêt à apprendre ?',
-                        style: TextStyle(fontSize: 13, color: Colors.grey[500]),
+                        style: TextStyle(
+                            fontSize: 13, color: Colors.grey[500]),
                       ),
                     ],
                   ),
                   GestureDetector(
                     onTap: _logout,
                     child: Container(
-                      width: 42,
-                      height: 42,
+                      width: 42, height: 42,
                       decoration: BoxDecoration(
                         color: Colors.white,
                         borderRadius: BorderRadius.circular(12),
@@ -196,13 +201,13 @@ class _DashboardTabState extends State<_DashboardTab> {
               ),
               const SizedBox(height: 28),
 
-              // ── Carte principale ─────────────────────────
+
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  gradient:
-                  const LinearGradient(colors: [kPrimary, kSecondary]),
+                  gradient: const LinearGradient(
+                      colors: [kPrimary, kSecondary]),
                   borderRadius: BorderRadius.circular(20),
                   boxShadow: [
                     BoxShadow(
@@ -216,7 +221,8 @@ class _DashboardTabState extends State<_DashboardTab> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text('Assistant pédagogique IA',
-                        style: TextStyle(color: Colors.white70, fontSize: 13)),
+                        style: TextStyle(
+                            color: Colors.white70, fontSize: 13)),
                     SizedBox(height: 6),
                     Text(
                       'Posez vos questions,\nobtenez des réponses instantanées.',
@@ -232,7 +238,7 @@ class _DashboardTabState extends State<_DashboardTab> {
               ),
               const SizedBox(height: 24),
 
-              // ── Grille fonctionnalités ───────────────────
+
               const Text(
                 'Fonctionnalités',
                 style: TextStyle(
@@ -250,31 +256,32 @@ class _DashboardTabState extends State<_DashboardTab> {
                 mainAxisSpacing: 12,
                 childAspectRatio: 1.05,
                 children: [
-                  // Mes documents
+
+
                   _QuickCard(
                     icon: Icons.folder_rounded,
                     title: 'Mes documents',
                     subtitle: 'Voir mes cours',
                     onTap: () {
-                      final state =
-                      context.findAncestorStateOfType<_HomeScreenState>();
+                      final state = context
+                          .findAncestorStateOfType<_HomeScreenState>();
                       state?.setState(() => state._selectedIndex = 1);
                     },
                   ),
 
-                  // Chatbot
+
                   _QuickCard(
                     icon: Icons.chat_bubble_outline_rounded,
                     title: 'Chatbot IA',
                     subtitle: 'Posez vos questions',
                     onTap: () {
-                      final state =
-                      context.findAncestorStateOfType<_HomeScreenState>();
+                      final state = context
+                          .findAncestorStateOfType<_HomeScreenState>();
                       state?.setState(() => state._selectedIndex = 2);
                     },
                   ),
 
-                  // Résumé IA
+
                   _QuickCard(
                     icon: Icons.auto_awesome_rounded,
                     title: 'Résumé IA',
@@ -287,7 +294,7 @@ class _DashboardTabState extends State<_DashboardTab> {
                         context,
                         MaterialPageRoute(
                           builder: (_) => ResumeDocumentSelectScreen(
-                            matiereId: m.id,
+                            matiereId:  m.id,
                             matiereNom: m.nom,
                           ),
                         ),
@@ -295,7 +302,7 @@ class _DashboardTabState extends State<_DashboardTab> {
                     ),
                   ),
 
-                  // Quiz IA
+
                   _QuickCard(
                     icon: Icons.quiz_rounded,
                     title: 'Quiz IA',
@@ -308,7 +315,7 @@ class _DashboardTabState extends State<_DashboardTab> {
                         context,
                         MaterialPageRoute(
                           builder: (_) => QuizDocumentSelectScreen(
-                            matiereId: m.id,
+                            matiereId:  m.id,
                             matiereNom: m.nom,
                           ),
                         ),
@@ -316,7 +323,7 @@ class _DashboardTabState extends State<_DashboardTab> {
                     ),
                   ),
 
-                  // Flashcards IA
+
                   _QuickCard(
                     icon: Icons.style_rounded,
                     title: 'Flashcards IA',
@@ -329,9 +336,9 @@ class _DashboardTabState extends State<_DashboardTab> {
                         context,
                         MaterialPageRoute(
                           builder: (_) => FlashcardDocumentSelectScreen(
-                            matiereId: m.id,
+                            matiereId:  m.id,
                             matiereNom: m.nom,
-                            hasExisting: false,
+                            // hasExisting supprimé — détecté automatiquement
                           ),
                         ),
                       ),
@@ -347,13 +354,11 @@ class _DashboardTabState extends State<_DashboardTab> {
   }
 }
 
-// ══════════════════════════════════════════════════════════════
-//  Carte rapide
-// ══════════════════════════════════════════════════════════════
+
 class _QuickCard extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String subtitle;
+  final IconData     icon;
+  final String       title;
+  final String       subtitle;
   final VoidCallback onTap;
 
   const _QuickCard({
@@ -384,8 +389,7 @@ class _QuickCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              width: 44,
-              height: 44,
+              width: 44, height: 44,
               decoration: BoxDecoration(
                 color: kPrimary,
                 borderRadius: BorderRadius.circular(12),
@@ -404,7 +408,8 @@ class _QuickCard extends StatelessWidget {
             const SizedBox(height: 3),
             Text(
               subtitle,
-              style: TextStyle(fontSize: 11, color: Colors.grey[500]),
+              style: TextStyle(
+                  fontSize: 11, color: Colors.grey[500]),
             ),
           ],
         ),
@@ -413,13 +418,12 @@ class _QuickCard extends StatelessWidget {
   }
 }
 
-// ══════════════════════════════════════════════════════════════
-//  Bottom-sheet générique de sélection de matière
-// ══════════════════════════════════════════════════════════════
+
+
 class _MatiereSelectorSheet extends StatefulWidget {
-  final int filiereId;
-  final IconData icon;
-  final String title;
+  final int              filiereId;
+  final IconData         icon;
+  final String           title;
   final void Function(Matiere) onSelect;
 
   const _MatiereSelectorSheet({
@@ -430,12 +434,13 @@ class _MatiereSelectorSheet extends StatefulWidget {
   });
 
   @override
-  State<_MatiereSelectorSheet> createState() => _MatiereSelectorSheetState();
+  State<_MatiereSelectorSheet> createState() =>
+      _MatiereSelectorSheetState();
 }
 
 class _MatiereSelectorSheetState extends State<_MatiereSelectorSheet> {
   List<Matiere>? _matieres;
-  String? _error;
+  String?        _error;
 
   @override
   void initState() {
@@ -445,11 +450,13 @@ class _MatiereSelectorSheetState extends State<_MatiereSelectorSheet> {
 
   Future<void> _loadMatieres() async {
     try {
-      final list = await AdminService.getMatieresByFiliere(widget.filiereId);
+      final list =
+      await AdminService.getMatieresByFiliere(widget.filiereId);
       if (mounted) setState(() => _matieres = list);
     } catch (e) {
       if (mounted) {
-        setState(() => _error = e.toString().replaceAll('Exception: ', ''));
+        setState(() =>
+        _error = e.toString().replaceAll('Exception: ', ''));
       }
     }
   }
@@ -465,15 +472,15 @@ class _MatiereSelectorSheetState extends State<_MatiereSelectorSheet> {
         return Container(
           decoration: const BoxDecoration(
             color: Colors.white,
-            borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+            borderRadius:
+            BorderRadius.vertical(top: Radius.circular(20)),
           ),
           child: Column(
             children: [
               // Handle
               Container(
                 margin: const EdgeInsets.symmetric(vertical: 12),
-                width: 40,
-                height: 4,
+                width: 40, height: 4,
                 decoration: BoxDecoration(
                   color: Colors.grey[300],
                   borderRadius: BorderRadius.circular(2),
@@ -501,7 +508,6 @@ class _MatiereSelectorSheetState extends State<_MatiereSelectorSheet> {
               ),
               const Divider(height: 1),
 
-              // Contenu
               Expanded(child: _buildContent(scrollCtrl)),
             ],
           ),
@@ -513,7 +519,8 @@ class _MatiereSelectorSheetState extends State<_MatiereSelectorSheet> {
   Widget _buildContent(ScrollController scrollCtrl) {
     if (_matieres == null && _error == null) {
       return const Center(
-        child: CircularProgressIndicator(color: Color(0xFF1D9E75)),
+        child: CircularProgressIndicator(
+            color: Color(0xFF1D9E75)),
       );
     }
 
@@ -548,8 +555,7 @@ class _MatiereSelectorSheetState extends State<_MatiereSelectorSheet> {
           shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(10)),
           leading: Container(
-            width: 40,
-            height: 40,
+            width: 40, height: 40,
             decoration: BoxDecoration(
               color: const Color(0xFFE1F5EE),
               borderRadius: BorderRadius.circular(10),
@@ -564,8 +570,8 @@ class _MatiereSelectorSheetState extends State<_MatiereSelectorSheet> {
           ),
           subtitle: m.semestre != null && m.semestre!.isNotEmpty
               ? Text(m.semestre!,
-              style:
-              TextStyle(fontSize: 12, color: Colors.grey[500]))
+              style: TextStyle(
+                  fontSize: 12, color: Colors.grey[500]))
               : null,
           trailing: const Icon(Icons.arrow_forward_ios_rounded,
               size: 14, color: Colors.grey),

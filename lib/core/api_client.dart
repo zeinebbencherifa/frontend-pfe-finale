@@ -16,7 +16,7 @@ class NetworkException implements Exception {
 
 class ApiClient {
   static const Duration _defaultTimeout  = Duration(seconds: 30);
-  static const Duration _longTimeout     = Duration(minutes: 3);
+  static const Duration _longTimeout = Duration(minutes: 10);
   static const Duration _uploadTimeout   = Duration(minutes: 2);
 
   static Future<Map<String, String>> _headers({bool multipart = false}) async {

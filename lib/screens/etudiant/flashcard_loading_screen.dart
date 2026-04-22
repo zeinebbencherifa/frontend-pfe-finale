@@ -44,13 +44,13 @@ class _FlashcardLoadingScreenState extends State<FlashcardLoadingScreen>
     try {
       final result = widget.forceRegenerate
           ? await FlashcardService.regenerate(
-              matiereId:         widget.matiereId,
-              selectedFilenames: widget.selectedFilenames,
-            )
+        matiereId:         widget.matiereId,
+        selectedFilenames: widget.selectedFilenames,
+      )
           : await FlashcardService.getOrGenerate(
-              matiereId:         widget.matiereId,
-              selectedFilenames: widget.selectedFilenames,
-            );
+        matiereId:         widget.matiereId,
+        selectedFilenames: widget.selectedFilenames,
+      );
 
       if (result.flashcards.isEmpty) {
         throw Exception('Aucune flashcard générée. Réessayez.');

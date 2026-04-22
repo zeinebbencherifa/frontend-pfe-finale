@@ -6,9 +6,11 @@ import 'screens/auth/login_screen.dart';
 import 'screens/auth/register_screen.dart';
 import 'screens/etudiant/home_screen.dart';
 import 'screens/admin/admin_home_screen.dart';
+import 'package:intl/date_symbol_data_local.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await initializeDateFormatting('fr_FR', null);
 
   // Déterminer la route initiale selon le token stocké
   final token = await AppStorage.getToken();

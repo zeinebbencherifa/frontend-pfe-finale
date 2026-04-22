@@ -1,11 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-
 class SummaryDetailScreen extends StatefulWidget {
-  final String        titre;
-  final String        resume;
-  final int           coursId;
+  final String              titre;
+  final String              resume;
+  final int                 coursId;
   final Future<void> Function() onRefresh;
 
   const SummaryDetailScreen({
@@ -74,10 +73,6 @@ class _SummaryDetailScreenState extends State<SummaryDetailScreen> {
         backgroundColor: const Color(0xFF7B3FC4),
         foregroundColor: Colors.white,
         elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_ios_new_rounded),
-          onPressed: () => Navigator.pop(context),
-        ),
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -93,19 +88,16 @@ class _SummaryDetailScreenState extends State<SummaryDetailScreen> {
           ],
         ),
         actions: [
-          // ── Copier ──────────────────────────────────
           IconButton(
             tooltip: 'Copier',
             icon: const Icon(Icons.copy_rounded),
             onPressed: _copier,
           ),
-          // ── Regénérer ─────────────────────────────
           _isRefreshing
               ? const Padding(
             padding: EdgeInsets.all(12),
             child: SizedBox(
-              width: 22,
-              height: 22,
+              width: 22, height: 22,
               child: CircularProgressIndicator(
                   color: Colors.white, strokeWidth: 2),
             ),
@@ -119,7 +111,8 @@ class _SummaryDetailScreenState extends State<SummaryDetailScreen> {
       ),
       body: Column(
         children: [
-          // ── En-tête document ──────────────────────────
+
+          // ── En-tête document ──────────────────────────────
           Container(
             width: double.infinity,
             color: Colors.white,
@@ -158,8 +151,7 @@ class _SummaryDetailScreenState extends State<SummaryDetailScreen> {
                           Text(
                             'Généré par IA',
                             style: TextStyle(
-                                fontSize: 11,
-                                color: Colors.grey[500]),
+                                fontSize: 11, color: Colors.grey[500]),
                           ),
                         ],
                       ),
@@ -172,7 +164,7 @@ class _SummaryDetailScreenState extends State<SummaryDetailScreen> {
 
           const Divider(height: 1),
 
-          // ── Contenu du résumé ─────────────────────────
+          // ── Contenu du résumé ─────────────────────────────
           Expanded(
             child: SingleChildScrollView(
               padding: const EdgeInsets.all(20),
@@ -203,7 +195,7 @@ class _SummaryDetailScreenState extends State<SummaryDetailScreen> {
             ),
           ),
 
-          // ── Bouton bas : regénérer ─────────────────────
+          // ── Bouton bas : regénérer ─────────────────────────
           Container(
             padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
             color: Colors.white,
@@ -213,15 +205,16 @@ class _SummaryDetailScreenState extends State<SummaryDetailScreen> {
                 onPressed: _isRefreshing ? null : _regenerer,
                 icon: _isRefreshing
                     ? const SizedBox(
-                  width: 16,
-                  height: 16,
+                  width: 16, height: 16,
                   child: CircularProgressIndicator(
                       strokeWidth: 2,
                       color: Color(0xFF7B3FC4)),
                 )
                     : const Icon(Icons.refresh_rounded, size: 18),
                 label: Text(
-                  _isRefreshing ? 'Regénération...' : 'Regénérer le résumé',
+                  _isRefreshing
+                      ? 'Regénération...'
+                      : 'Regénérer le résumé',
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
                 style: OutlinedButton.styleFrom(

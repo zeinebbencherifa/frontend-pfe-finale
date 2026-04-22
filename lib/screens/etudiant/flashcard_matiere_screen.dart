@@ -4,7 +4,7 @@ import '../../models/matiere.dart';
 import '../../services/admin_service.dart';
 import '../../services/flashcard_service.dart';
 import 'flashcard_document_select_screen.dart';
-import 'flashcard_review_screen.dart';
+import 'flashcard_history_screen.dart';
 
 class FlashcardMatiereScreen extends StatefulWidget {
   const FlashcardMatiereScreen({super.key});
@@ -32,7 +32,7 @@ class _FlashcardMatiereScreenState extends State<FlashcardMatiereScreen> {
       if (filiereId == null) {
         if (mounted) {
           setState(() {
-            _error = 'Aucune filière associée à votre compte.';
+            _error     = 'Aucune filière associée à votre compte.';
             _isLoading = false;
           });
         }
@@ -41,7 +41,6 @@ class _FlashcardMatiereScreenState extends State<FlashcardMatiereScreen> {
 
       final matieres = await AdminService.getMatieresByFiliere(filiereId);
 
-      // Vérifier l'existence des flashcards pour chaque matière en parallèle
       final checks = await Future.wait(
         matieres.map((m) => FlashcardService.hasFlashcards(m.id)),
       );
@@ -68,79 +67,25 @@ class _FlashcardMatiereScreenState extends State<FlashcardMatiereScreen> {
     }
   }
 
-  /// Ouvre directement la review si des flashcards existent,
-  /// sinon va vers la sélection de documents.
-  Future<void> _onMatiereTap(Matiere m, bool hasExisting) async {
-    if (hasExisting) {
-      // Proposer : voir existantes OU sélectionner documents
-      final choice = await showDialog<String>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(16)),
-          title: Text(
-            m.nom,
-            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-          ),
-          content: const Text(
-            'Des flashcards existent pour cette matière.',
-            style: TextStyle(fontSize: 13, height: 1.5),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(ctx, 'voir'),
-              child: const Text('Voir mes flashcards',
-                  style: TextStyle(color: Color(0xFF185FA5))),
-            ),
-            ElevatedButton(
-              onPressed: () => Navigator.pop(ctx, 'nouveau'),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF1D9E75),
-                shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(10)),
-              ),
-              child: const Text('Sélectionner documents',
-                  style: TextStyle(color: Colors.white, fontSize: 13)),
-            ),
-          ],
-        ),
-      );
-
-      if (!mounted || choice == null) return;
-
-      if (choice == 'voir') {
-        try {
-          final result = await FlashcardService.getMesFlashcards(m.id);
-          if (!mounted) return;
-          Navigator.push(
-            context,
-            MaterialPageRoute(
-              builder: (_) => FlashcardReviewScreen(
-                response:   result,
-                matiereNom: m.nom,
-              ),
-            ),
-          ).then((_) => _loadMatieres());
-        } catch (e) {
-          if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-              content: Text(e.toString().replaceAll('Exception: ', '')),
-              backgroundColor: Colors.red,
-            ));
-          }
-        }
-        return;
-      }
-    }
-
-    // Aller vers la sélection de documents
+  void _onMatiereTap(Matiere m) {
     Navigator.push(
       context,
       MaterialPageRoute(
         builder: (_) => FlashcardDocumentSelectScreen(
-          matiereId:   m.id,
-          matiereNom:  m.nom,
-          hasExisting: hasExisting,
+          matiereId:  m.id,
+          matiereNom: m.nom,
+        ),
+      ),
+    ).then((_) => _loadMatieres());
+  }
+
+  void _voirHistorique(Matiere m) {
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => FlashcardHistoryScreen(
+          matiereId:  m.id,
+          matiereNom: m.nom,
         ),
       ),
     ).then((_) => _loadMatieres());
@@ -158,7 +103,8 @@ class _FlashcardMatiereScreenState extends State<FlashcardMatiereScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('Flashcards IA',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                style: TextStyle(
+                    fontSize: 16, fontWeight: FontWeight.bold)),
             Text('Choisissez une matière',
                 style: TextStyle(fontSize: 11, color: Colors.white70)),
           ],
@@ -166,30 +112,34 @@ class _FlashcardMatiereScreenState extends State<FlashcardMatiereScreen> {
       ),
       body: _isLoading
           ? const Center(
-              child: CircularProgressIndicator(color: Color(0xFF1D9E75)))
+          child: CircularProgressIndicator(
+              color: Color(0xFF1D9E75)))
           : _error != null
-              ? _buildError()
-              : _matieres == null || _matieres!.isEmpty
-                  ? const Center(
-                      child: Text('Aucune matière disponible.',
-                          style: TextStyle(color: Colors.grey)))
-                  : RefreshIndicator(
-                      color: const Color(0xFF1D9E75),
-                      onRefresh: _loadMatieres,
-                      child: ListView.builder(
-                        padding: const EdgeInsets.all(16),
-                        itemCount: _matieres!.length,
-                        itemBuilder: (context, index) {
-                          final m           = _matieres![index];
-                          final hasExisting = _hasFlashcards[m.id] ?? false;
-                          return _MatiereCard(
-                            matiere:     m,
-                            hasExisting: hasExisting,
-                            onTap: () => _onMatiereTap(m, hasExisting),
-                          );
-                        },
-                      ),
-                    ),
+          ? _buildError()
+          : _matieres == null || _matieres!.isEmpty
+          ? const Center(
+          child: Text('Aucune matière disponible.',
+              style: TextStyle(color: Colors.grey)))
+          : RefreshIndicator(
+        color: const Color(0xFF1D9E75),
+        onRefresh: _loadMatieres,
+        child: ListView.builder(
+          padding: const EdgeInsets.all(16),
+          itemCount: _matieres!.length,
+          itemBuilder: (context, index) {
+            final m           = _matieres![index];
+            final hasExisting = _hasFlashcards[m.id] ?? false;
+            return _MatiereCard(
+              matiere:     m,
+              hasExisting: hasExisting,
+              onTap:       () => _onMatiereTap(m),
+              onVoir:      hasExisting
+                  ? () => _voirHistorique(m)
+                  : null,
+            );
+          },
+        ),
+      ),
     );
   }
 
@@ -200,7 +150,8 @@ class _FlashcardMatiereScreenState extends State<FlashcardMatiereScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.error_outline, color: Colors.red, size: 48),
+            const Icon(Icons.error_outline,
+                color: Colors.red, size: 48),
             const SizedBox(height: 12),
             Text(_error!,
                 style: const TextStyle(color: Colors.red),
@@ -220,15 +171,19 @@ class _FlashcardMatiereScreenState extends State<FlashcardMatiereScreen> {
   }
 }
 
+// ── Card matière ──────────────────────────────────────────────────────────────
+
 class _MatiereCard extends StatelessWidget {
   final Matiere      matiere;
   final bool         hasExisting;
   final VoidCallback onTap;
+  final VoidCallback? onVoir;
 
   const _MatiereCard({
     required this.matiere,
     required this.hasExisting,
     required this.onTap,
+    this.onVoir,
   });
 
   @override
@@ -237,19 +192,20 @@ class _MatiereCard extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 12),
       child: Card(
         elevation: 1,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12)),
         color: Colors.white,
         child: InkWell(
           borderRadius: BorderRadius.circular(12),
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            padding: const EdgeInsets.symmetric(
+                horizontal: 16, vertical: 14),
             child: Row(
               children: [
-                // Icône
+                // ── Icône ──────────────────────────────────
                 Container(
-                  width: 46,
-                  height: 46,
+                  width: 46, height: 46,
                   decoration: BoxDecoration(
                     color: const Color(0xFFE1F5EE),
                     borderRadius: BorderRadius.circular(12),
@@ -258,7 +214,8 @@ class _MatiereCard extends StatelessWidget {
                       color: Color(0xFF1D9E75), size: 24),
                 ),
                 const SizedBox(width: 14),
-                // Infos
+
+                // ── Nom + semestre ──────────────────────────
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -272,22 +229,50 @@ class _MatiereCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      if (matiere.semestre != null && matiere.semestre!.isNotEmpty)
+                      if (matiere.semestre != null &&
+                          matiere.semestre!.isNotEmpty)
                         Padding(
                           padding: const EdgeInsets.only(top: 3),
                           child: Text(
                             matiere.semestre!,
                             style: TextStyle(
-                                fontSize: 12, color: Colors.grey[500]),
+                                fontSize: 12,
+                                color: Colors.grey[500]),
                           ),
                         ),
                     ],
                   ),
                 ),
-                // Badge
+
+                // ── Bouton "Voir" si existant ───────────────
+                if (hasExisting && onVoir != null)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: OutlinedButton(
+                      onPressed: onVoir,
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: const Color(0xFF1D9E75),
+                        side: const BorderSide(
+                            color: Color(0xFF1D9E75)),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 6),
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8)),
+                        minimumSize: Size.zero,
+                        tapTargetSize:
+                        MaterialTapTargetSize.shrinkWrap,
+                      ),
+                      child: const Text('Voir',
+                          style: TextStyle(
+                              fontSize: 11,
+                              fontWeight: FontWeight.w600)),
+                    ),
+                  ),
+
+                // ── Badge ───────────────────────────────────
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
                     color: hasExisting
                         ? const Color(0xFFE1F5EE)

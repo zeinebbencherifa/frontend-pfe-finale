@@ -109,38 +109,94 @@ class _QuizDocumentSelectScreenState
   Future<void> _showChoixDialog() async {
     final choice = await showDialog<String>(
       context: context,
-      builder: (ctx) => AlertDialog(
+      barrierDismissible: true,
+      builder: (ctx) => Dialog(
         shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(16)),
-        title: const Text(
-          'Quiz existant',
-          style: TextStyle(fontWeight: FontWeight.bold,
-              fontSize: 16),
-        ),
-        content: const Text(
-          'Un quiz existe déjà avec ces documents.\n\n'
-              'Voulez-vous repasser le même quiz ou générer '
-              'de nouvelles questions ?',
-          style: TextStyle(fontSize: 13, height: 1.5),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, 'repasser'),
-            child: const Text('Repasser',
-                style: TextStyle(color: Color(0xFF185FA5))),
+            borderRadius: BorderRadius.circular(20)),
+        backgroundColor: Colors.white,
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // ── Icône ──────────────────────────────────────
+              Container(
+                width: 56,
+                height: 56,
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE1F5EE),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: const Icon(Icons.quiz_rounded,
+                    color: Color(0xFF1D9E75), size: 28),
+              ),
+              const SizedBox(height: 16),
+
+              // ── Titre ──────────────────────────────────────
+              const Text(
+                'Quiz déjà existant',
+                style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF1A1A2E)),
+              ),
+              const SizedBox(height: 8),
+
+              // ── Sous-titre ────────────────────────────────
+              Text(
+                'Un quiz a déjà été généré avec ces documents. Que souhaitez-vous faire ?',
+                style: TextStyle(
+                    fontSize: 13,
+                    color: Colors.grey[600],
+                    height: 1.5),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 24),
+
+              // ── Option 1 : Repasser ────────────────────────
+              _DialogOption(
+                icon: Icons.replay_rounded,
+                iconColor: const Color(0xFF185FA5),
+                iconBg: const Color(0xFFE3F0FC),
+                title: 'Repasser le quiz',
+                subtitle: 'Répondre aux mêmes questions',
+                onTap: () => Navigator.pop(ctx, 'repasser'),
+              ),
+              const SizedBox(height: 10),
+
+              // ── Option 2 : Regénérer ───────────────────────
+              _DialogOption(
+                icon: Icons.auto_awesome_rounded,
+                iconColor: const Color(0xFF1D9E75),
+                iconBg: const Color(0xFFE1F5EE),
+                title: 'Nouvelles questions',
+                subtitle: 'Regénérer un quiz avec ces fichiers',
+                onTap: () => Navigator.pop(ctx, 'nouveau'),
+              ),
+              const SizedBox(height: 10),
+
+              // ── Option 3 : Voir historique ─────────────────
+              _DialogOption(
+                icon: Icons.history_rounded,
+                iconColor: const Color(0xFF7B3FC4),
+                iconBg: const Color(0xFFF3EAFE),
+                title: 'Voir mes quiz existants',
+                subtitle: 'Consulter l\'historique des quiz',
+                onTap: () => Navigator.pop(ctx, 'historique'),
+              ),
+
+              const SizedBox(height: 16),
+
+              // ── Annuler ────────────────────────────────────
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, null),
+                child: Text('Annuler',
+                    style: TextStyle(
+                        color: Colors.grey[500], fontSize: 13)),
+              ),
+            ],
           ),
-          ElevatedButton(
-            onPressed: () => Navigator.pop(ctx, 'nouveau'),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF1D9E75),
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(10)),
-            ),
-            child: const Text('Nouvelles questions',
-                style: TextStyle(color: Colors.white,
-                    fontSize: 13)),
-          ),
-        ],
+        ),
       ),
     );
 
@@ -148,8 +204,18 @@ class _QuizDocumentSelectScreenState
 
     if (choice == 'repasser') {
       _goLoading(forceRegenerate: false);
-    } else {
+    } else if (choice == 'nouveau') {
       _goLoading(forceRegenerate: true);
+    } else if (choice == 'historique') {
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => QuizHistoryScreen(
+            matiereId:  widget.matiereId,
+            matiereNom: widget.matiereNom,
+          ),
+        ),
+      );
     }
   }
 
@@ -430,6 +496,7 @@ class _QuizDocumentSelectScreenState
         // ── Bouton Générer ────────────────────────────────
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+
           child: SizedBox(
             width: double.infinity,
             child: ElevatedButton.icon(
@@ -457,6 +524,75 @@ class _QuizDocumentSelectScreenState
           ),
         ),
       ],
+    );
+  }
+}
+
+// ── Widget réutilisable pour une option du dialogue ──────────────────────────
+
+class _DialogOption extends StatelessWidget {
+  final IconData icon;
+  final Color    iconColor;
+  final Color    iconBg;
+  final String   title;
+  final String   subtitle;
+  final VoidCallback onTap;
+
+  const _DialogOption({
+    required this.icon,
+    required this.iconColor,
+    required this.iconBg,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: Container(
+        padding: const EdgeInsets.symmetric(
+            horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(
+          color: const Color(0xFFF5F6FA),
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(color: Colors.grey[200]!),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 40, height: 40,
+              decoration: BoxDecoration(
+                color: iconBg,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(icon, color: iconColor, size: 20),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title,
+                      style: const TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                          color: Color(0xFF1A1A2E))),
+                  const SizedBox(height: 2),
+                  Text(subtitle,
+                      style: TextStyle(
+                          fontSize: 11,
+                          color: Colors.grey[500])),
+                ],
+              ),
+            ),
+            Icon(Icons.chevron_right_rounded,
+                color: Colors.grey[400], size: 18),
+          ],
+        ),
+      ),
     );
   }
 }

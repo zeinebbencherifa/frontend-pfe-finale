@@ -144,7 +144,7 @@ class _FlashcardReviewScreenState extends State<FlashcardReviewScreen> {
             value: (_currentIndex + 1) / _total,
             backgroundColor: const Color(0xFFE1F5EE),
             valueColor:
-                const AlwaysStoppedAnimation<Color>(Color(0xFF1D9E75)),
+            const AlwaysStoppedAnimation<Color>(Color(0xFF1D9E75)),
             minHeight: 4,
           ),
 
@@ -174,11 +174,11 @@ class _FlashcardReviewScreenState extends State<FlashcardReviewScreen> {
                       child: angle < pi / 2
                           ? _buildRecto()
                           : Transform(
-                              alignment: Alignment.center,
-                              transform:
-                                  Matrix4.identity()..rotateY(pi),
-                              child: _buildVerso(),
-                            ),
+                        alignment: Alignment.center,
+                        transform:
+                        Matrix4.identity()..rotateY(pi),
+                        child: _buildVerso(),
+                      ),
                     );
                   },
                 ),
@@ -373,9 +373,9 @@ class _FlashcardReviewScreenState extends State<FlashcardReviewScreen> {
               onPressed: isLast ? _showFinDialog : _nextCard,
               icon: isLast
                   ? const Icon(Icons.check_circle_outline_rounded,
-                      color: Colors.white, size: 18)
+                  color: Colors.white, size: 18)
                   : const Icon(Icons.arrow_forward_ios_rounded,
-                      color: Colors.white, size: 14),
+                  color: Colors.white, size: 14),
               label: Text(
                 isLast ? 'Terminer ✓' : 'Suivante',
                 style: const TextStyle(
